@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Admin Voucher</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>Admin</h1>
+    <a class="btn-link" href="index.html">Kembali</a>
+  </div>
+
+  <form class="panel" id="formLogin">
+    <label for="pin">PIN admin</label>
+    <input id="pin" type="password" autocomplete="off" required>
+    <button type="submit" id="btnLogin">Login</button>
+    <div id="loginErr"></div>
+  </form>
+
+  <form class="panel" id="formUpload" hidden>
+    <label for="periode">Berlaku untuk bulan</label>
+    <input id="periode" type="month" required>
+
+    <label for="file">File CSV</label>
+    <input id="file" type="file" accept=".csv,.txt" required>
+    <p class="hint">Satu kolom berisi kode. Judul kolom "kode" boleh ada, boleh tidak.</p>
+
+    <div id="preview" class="hint"></div>
+    <button type="submit" id="btnUpload" disabled>Upload voucher</button>
+    <div id="hasil"></div>
+    <p><button type="button" class="ghost" id="btnKeluar">Keluar</button></p>
+  </form>
+</div>
+<script src="config.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
