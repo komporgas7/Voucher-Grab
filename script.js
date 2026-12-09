@@ -1,18 +1,18 @@
 /* Tampilan kartu:
+   (jumlah voucher tidak ditampilkan, hanya status)
    - sisa di atas AMBANG   : "Voucher Tersedia" (hijau)
    - sisa <= AMBANG        : "Voucher Hampir Habis !" (kuning, makin merah mendekati MERAH)
    - sisa 0                : "Voucher Habis"
    - admin menyalakan stop : pesan mohon maaf, tombol Ambil Kode dinonaktifkan */
 const AMBANG = 20, MERAH = 10;
 
-const bulanIni = new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
 let blokir = false;
 
 function tampilStatus(s) {
-  let hue, label, angka = String(s.sisa), sub = `dari ${s.total} voucher ${bulanIni}`;
+  let hue, label;
   blokir = false;
   if (s.stop) {
-    hue = 0; label = "Mohon Maaf, Voucher Sedang Tidak Tersedia / Sedang Limit"; angka = ""; sub = ""; blokir = true;
+    hue = 0; label = "Mohon Maaf, Voucher Sedang Tidak Tersedia / Sedang Limit"; blokir = true;
   } else if (s.sisa <= 0) {
     hue = 0; label = "Voucher Habis"; blokir = true;
   } else if (s.sisa <= AMBANG) {
@@ -26,9 +26,6 @@ function tampilStatus(s) {
   card.style.borderLeftColor = solid;
   card.style.background = `hsl(${hue} 80% 45% / .1)`;
   $("statusLbl").textContent = label;
-  $("statusSub").textContent = sub;
-  $("statusNum").textContent = angka;
-  $("statusNum").style.color = solid;
   $("btnAmbil").disabled = blokir;
 }
 
@@ -38,7 +35,7 @@ async function loadStats() {
     tampilStatus(s);
   } catch (e) {
     $("statusLbl").textContent = "Data voucher belum bisa dimuat";
-    $("statusSub").textContent = e.message;
+    console.error(e);
   }
 }
 
