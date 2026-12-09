@@ -1,11 +1,10 @@
-/* Tampilan kartu:
-   (jumlah voucher tidak ditampilkan, hanya status)
-   - sisa di atas AMBANG   : "Voucher Tersedia" (hijau)
-   - sisa <= AMBANG        : "Voucher Hampir Habis !" (kuning, makin merah mendekati MERAH)
-   - sisa 0                : "Voucher Habis"
-   - admin menyalakan stop : pesan mohon maaf, tombol Ambil Kode dinonaktifkan */
-const AMBANG = 20, MERAH = 10;
-
+/* Tampilan kartu (database hanya mengirim status, tidak ada angka voucher):
+   - tersedia      : "Voucher Tersedia" (hijau)
+   - hampir_habis  : "Voucher Hampir Habis !" (kuning)
+   - kritis        : "Voucher Hampir Habis !" (merah)
+   - habis         : "Voucher Habis"
+   - stop admin    : pesan mohon maaf, tombol Ambil Kode dinonaktifkan
+   Batas angka (20 dan 10) diatur di setup-status.sql */
 let blokir = false;
 
 function tampilStatus(s) {
@@ -13,11 +12,12 @@ function tampilStatus(s) {
   blokir = false;
   if (s.stop) {
     hue = 0; label = "Mohon Maaf, Voucher Sedang Tidak Tersedia / Sedang Limit"; blokir = true;
-  } else if (s.sisa <= 0) {
+  } else if (s.status === "habis") {
     hue = 0; label = "Voucher Habis"; blokir = true;
-  } else if (s.sisa <= AMBANG) {
-    hue = Math.round(Math.min(1, Math.max(0, (s.sisa - MERAH) / (AMBANG - MERAH))) * 60);
-    label = "Voucher Hampir Habis !";
+  } else if (s.status === "kritis") {
+    hue = 0; label = "Voucher Hampir Habis !";
+  } else if (s.status === "hampir_habis") {
+    hue = 40; label = "Voucher Hampir Habis !";
   } else {
     hue = 130; label = "Voucher Tersedia";
   }
