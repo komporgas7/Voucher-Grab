@@ -1,6 +1,6 @@
 /* ISI DENGAN DATA PROJECT SUPABASE KAMU (Project Settings > API) */
-const SUPABASE_URL = "https://XXXX.supabase.co";
-const SUPABASE_ANON_KEY = "ISI_ANON_PUBLIC_KEY";
+const SUPABASE_URL = "https://oytdpkirlrlgmwnrkwqa.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_TOBFgH3rVqZ51aZl_pllkg_9O_wk7iK";
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
