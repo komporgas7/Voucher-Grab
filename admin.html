@@ -50,6 +50,13 @@
   </div>
 </div>
 <script src="config.js?v=4"></script>
-<script src="admin.js?v=4"></script>
+<script src="admin-panel.js?v=5"></script>
+<script>
+window.addEventListener("load", function () {
+  if (!window.adminSiap) {
+    document.getElementById("loginErr").innerHTML = '<p class="err">Halaman admin belum termuat lengkap. Pastikan config.js dan admin-panel.js sudah terupload ke GitHub.</p>';
+  }
+});
+</script>
 </body>
 </html>
