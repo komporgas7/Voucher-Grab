@@ -1,23 +1,45 @@
-/* Warna kartu Sisa: hijau saat >= HIJAU, makin merah mendekati MERAH, merah penuh saat <= MERAH */
-const MERAH = 10, HIJAU = 30;
+/* Tampilan kartu:
+   - sisa di atas AMBANG   : "Voucher Tersedia" (hijau)
+   - sisa <= AMBANG        : "Voucher Hampir Habis !" (kuning, makin merah mendekati MERAH)
+   - sisa 0                : "Voucher Habis"
+   - admin menyalakan stop : pesan mohon maaf, tombol Ambil Kode dinonaktifkan */
+const AMBANG = 20, MERAH = 10;
 
 const bulanIni = new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
-$("totalLbl").textContent = "Voucher " + bulanIni;
+let blokir = false;
 
-function warnaSisa(n) {
-  const t = Math.min(1, Math.max(0, (n - MERAH) / (HIJAU - MERAH)));   // 0 = merah, 1 = hijau
-  const h = Math.round(t * 130);
-  return { solid: `hsl(${h} 75% 42%)`, soft: `hsl(${h} 80% 45% / ${0.08 + (1 - t) * 0.14})` };
+function tampilStatus(s) {
+  let hue, label, angka = String(s.sisa), sub = `dari ${s.total} voucher ${bulanIni}`;
+  blokir = false;
+  if (s.stop) {
+    hue = 0; label = "Mohon Maaf, Voucher Sedang Tidak Tersedia / Sedang Limit"; angka = ""; sub = ""; blokir = true;
+  } else if (s.sisa <= 0) {
+    hue = 0; label = "Voucher Habis"; blokir = true;
+  } else if (s.sisa <= AMBANG) {
+    hue = Math.round(Math.min(1, Math.max(0, (s.sisa - MERAH) / (AMBANG - MERAH))) * 60);
+    label = "Voucher Hampir Habis !";
+  } else {
+    hue = 130; label = "Voucher Tersedia";
+  }
+  const solid = `hsl(${hue} 75% 40%)`;
+  const card = $("statusCard");
+  card.style.borderLeftColor = solid;
+  card.style.background = `hsl(${hue} 80% 45% / .1)`;
+  $("statusLbl").textContent = label;
+  $("statusSub").textContent = sub;
+  $("statusNum").textContent = angka;
+  $("statusNum").style.color = solid;
+  $("btnAmbil").disabled = blokir;
 }
 
 async function loadStats() {
   try {
     const [s] = await rpc("get_stats");
-    $("total").textContent = s.total;
-    $("sisa").textContent = s.sisa;
-    const c = warnaSisa(s.sisa), card = $("sisaCard");
-    card.style.borderLeftColor = c.solid; card.style.background = c.soft; $("sisa").style.color = c.solid;
-  } catch (e) { $("hasil").innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+    tampilStatus(s);
+  } catch (e) {
+    $("statusLbl").textContent = "Data voucher belum bisa dimuat";
+    $("statusSub").textContent = e.message;
+  }
 }
 
 $("formAmbil").addEventListener("submit", async e => {
@@ -33,12 +55,11 @@ $("formAmbil").addEventListener("submit", async e => {
       try { await navigator.clipboard.writeText(kode); $("btnSalin").textContent = "Tersalin"; } catch (_) { $("btnSalin").textContent = "Salin manual"; }
     };
     $("tujuan").value = ""; $("keperluan").value = "";
-    loadStats();
   } catch (err) {
     $("hasil").innerHTML = `<p class="err">${esc(err.message)}</p>`;
-    loadStats();
   }
-  btn.disabled = false; btn.textContent = "Ambil Kode";
+  await loadStats();
+  btn.disabled = blokir; btn.textContent = "Ambil Kode";
 });
 
 $("formHist").addEventListener("submit", async e => {
