@@ -1,0 +1,29 @@
+:root{--bg:#f4f7f5;--card:#fff;--ink:#14201a;--mute:#5d6b63;--line:#d8e1db;--green:#00a047;--on:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1713;--card:#17211b;--ink:#e8f0ea;--mute:#98a89e;--line:#27342c;--green:#2ed573;--on:#06210f}}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+.wrap{max-width:520px;margin:0 auto;padding:24px 16px 56px}
+h1{font-size:24px;margin:0 0 16px}
+h2{font-size:16px;margin:0 0 12px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-left:6px solid var(--line)}
+.card b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+.card span{font-size:13px;color:var(--mute)}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+input{width:100%;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-bottom:12px}
+button{font:inherit;font-weight:700;border-radius:10px;padding:11px 16px;border:0;background:var(--green);color:var(--on);cursor:pointer;width:100%}
+button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);width:auto;padding:8px 14px;font-size:14px}
+button:disabled{opacity:.6;cursor:wait}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.row{display:flex;gap:8px}.row input{margin:0}.row button{width:auto;white-space:nowrap}
+.result{margin-top:14px;padding:14px;border-radius:12px;background:var(--bg);border:1px dashed var(--green);text-align:center}
+.result small{color:var(--mute);display:block}
+.result code{display:block;font-size:26px;font-weight:800;letter-spacing:.04em;margin:4px 0 10px;word-break:break-all}
+.err{margin-top:12px;color:#c0392b;font-size:14px}
+@media(prefers-color-scheme:dark){.err{color:#ff7b6b}}
+ul{list-style:none;margin:12px 0 0;padding:0}
+li{padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+li code{font-weight:800;font-size:15px}
+li small{display:block;color:var(--mute)}
+.empty{color:var(--mute);font-size:14px;margin:12px 0 0}
