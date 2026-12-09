@@ -49,3 +49,21 @@ input[type=file]{padding:8px}
 .switch:checked{background:#c0392b}
 .switch:checked::after{transform:translateX(22px)}
 .switch:disabled{opacity:.6;cursor:wait}
+
+/* ===== Responsif (mengikuti ukuran layar HP) ===== */
+html{-webkit-text-size-adjust:100%}
+.wrap{padding:clamp(14px,4vw,24px);padding-left:max(clamp(14px,4vw,24px),env(safe-area-inset-left));padding-right:max(clamp(14px,4vw,24px),env(safe-area-inset-right));padding-bottom:max(48px,env(safe-area-inset-bottom))}
+h1{font-size:clamp(20px,6vw,24px)}
+.status{padding:clamp(14px,4vw,18px) clamp(14px,4vw,20px)}
+.status .lbl{font-size:clamp(15px,4.4vw,17px)}
+.panel{padding:clamp(14px,4vw,16px)}
+button,.btn-link{min-height:44px}
+.btn-link{min-height:36px}
+button.ghost{min-height:40px}
+.result code{font-size:clamp(20px,6.5vw,26px)}
+li{word-break:break-word}
+@media (max-width:420px){
+  .row{flex-direction:column}
+  .row button{width:100%}
+  .toggle{gap:12px}
+}
