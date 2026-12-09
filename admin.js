@@ -1,7 +1,14 @@
 let pinAdmin = "";   // hanya di memori, hilang saat halaman ditutup atau klik Keluar
 let daftarKode = [];
 
-$("periode").value = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7);
+const periodeDefault = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7);
+$("periode").value = periodeDefault();
+
+function teksStop(on) {
+  $("stopInfo").textContent = on
+    ? "ON: permintaan dihentikan. Dashboard menampilkan pesan voucher tidak tersedia."
+    : "OFF: permintaan berjalan normal.";
+}
 
 $("formLogin").addEventListener("submit", async e => {
   e.preventDefault();
@@ -13,20 +20,36 @@ $("formLogin").addEventListener("submit", async e => {
     if (ok !== true) throw new Error("PIN admin salah.");
     pinAdmin = $("pin").value;
     $("pin").value = "";
+    const [s] = await rpc("get_stats");
+    $("toggleStop").checked = s.stop === true;
+    teksStop(s.stop === true);
     $("formLogin").hidden = true;
-    $("formUpload").hidden = false;
+    $("adminArea").hidden = false;
   } catch (err) {
     $("loginErr").innerHTML = `<p class="err">${esc(err.message)}</p>`;
   }
   btn.disabled = false; btn.textContent = "Login";
 });
 
+$("toggleStop").addEventListener("change", async e => {
+  const el = e.target, want = el.checked;
+  el.disabled = true; $("stopErr").innerHTML = "";
+  try {
+    el.checked = (await rpc("set_stop", { p_pin: pinAdmin, p_stop: want })) === true;
+  } catch (err) {
+    el.checked = !want;
+    $("stopErr").innerHTML = `<p class="err">${esc(err.message)}</p>`;
+  }
+  teksStop(el.checked);
+  el.disabled = false;
+});
+
 $("btnKeluar").addEventListener("click", () => {
   pinAdmin = ""; daftarKode = [];
-  $("formUpload").reset(); $("preview").textContent = ""; $("hasil").innerHTML = "";
-  $("periode").value = new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7);
+  $("formUpload").reset(); $("preview").textContent = ""; $("hasil").innerHTML = ""; $("stopErr").innerHTML = "";
+  $("periode").value = periodeDefault();
   $("btnUpload").disabled = true;
-  $("formUpload").hidden = true;
+  $("adminArea").hidden = true;
   $("formLogin").hidden = false;
 });
 
