@@ -33,6 +33,16 @@
       <div id="stopErr"></div>
     </section>
 
+    <form class="panel" id="formAmbilAdmin">
+      <h2>Ambil kode</h2>
+      <label for="anama">Nama</label><input id="anama" autocomplete="off" required>
+      <label for="atujuan">Tujuan</label><input id="atujuan" autocomplete="off" required>
+      <label for="akeperluan">Keperluan</label><input id="akeperluan" autocomplete="off" required>
+      <button type="submit" id="btnAmbilAdmin">Ambil Kode</button>
+      <p class="hint" style="margin:10px 0 0">Tetap bisa dipakai walau Stop permintaan sedang ON.</p>
+      <div id="hasilAmbil"></div>
+    </form>
+
     <section class="panel">
       <div class="sum-head">
         <h2>Ringkasan pengambilan</h2>
@@ -60,7 +70,7 @@
     <button type="button" class="ghost" id="btnKeluar">Keluar</button>
   </div>
 </div>
-<p class="hint" style="text-align:center;margin-top:24px">Halaman admin versi 6</p>
+<p class="hint" style="text-align:center;margin-top:24px">Halaman admin versi 7</p>
 <script src="config.js?v=5"></script>
 <script>
 if (typeof rpc === "undefined") {
@@ -85,6 +95,27 @@ async function muatRingkasan() {
       `</tbody><tfoot><tr><td>Total</td><td class="num">${total}</td></tr></tfoot></table></div>`;
   } catch (err) { box.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
 }
+
+$("formAmbilAdmin").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("btnAmbilAdmin"); btn.disabled = true; btn.textContent = "Mengambil...";
+  $("hasilAmbil").innerHTML = "";
+  try {
+    const kode = await rpc("claim_voucher_admin", {
+      p_pin: pinAdmin, p_nama: $("anama").value, p_tujuan: $("atujuan").value, p_keperluan: $("akeperluan").value
+    });
+    $("hasilAmbil").innerHTML = `<div class="result"><small>Kode voucher</small><code>${esc(kode)}</code><button type="button" class="ghost" id="btnSalinAdmin">Salin kode</button></div>`;
+    $("btnSalinAdmin").onclick = async () => {
+      try { await navigator.clipboard.writeText(kode); $("btnSalinAdmin").textContent = "Tersalin"; } catch (_) { $("btnSalinAdmin").textContent = "Salin manual"; }
+    };
+    $("atujuan").value = ""; $("akeperluan").value = "";
+    muatRingkasan();
+  } catch (err) {
+    $("hasilAmbil").innerHTML = `<p class="err">${esc(err.message)}</p>`;
+  }
+  btn.disabled = false; btn.textContent = "Ambil Kode";
+});
+
 $("periodeRingkas").addEventListener("change", muatRingkasan);
 $("btnRingkas").addEventListener("click", muatRingkasan);
 
@@ -135,6 +166,7 @@ $("btnKeluar").addEventListener("click", () => {
   $("periode").value = periodeDefault();
   $("periodeRingkas").value = periodeDefault();
   $("ringkasan").innerHTML = "";
+  $("formAmbilAdmin").reset(); $("hasilAmbil").innerHTML = "";
   $("btnUpload").disabled = true;
   $("adminArea").hidden = true;
   $("formLogin").hidden = false;
