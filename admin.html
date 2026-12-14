@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin Voucher</title>
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div class="wrap">
@@ -46,6 +46,7 @@
       <label for="anama">Nama</label><input id="anama" autocomplete="off" required>
       <label for="atujuan">Tujuan</label><input id="atujuan" autocomplete="off" required>
       <label for="akeperluan">Keperluan</label><input id="akeperluan" autocomplete="off" required>
+      <label for="ajumlah">Jumlah voucher</label><input id="ajumlah" type="number" inputmode="numeric" min="1" max="50" placeholder="Kosongkan jika 1 voucher">
       <button type="submit" id="btnAmbilAdmin">Ambil Kode</button>
       <p class="hint" style="margin:10px 0 0">Tetap bisa dipakai walau Stop permintaan sedang ON.</p>
       <div id="hasilAmbil"></div>
@@ -78,7 +79,7 @@
     <button type="button" class="ghost" id="btnKeluar">Keluar</button>
   </div>
 </div>
-<p class="hint" style="text-align:center;margin-top:24px">Halaman admin versi 8</p>
+<p class="hint" style="text-align:center;margin-top:24px">Halaman admin versi 9</p>
 <script src="config.js?v=5"></script>
 <script>
 if (typeof rpc === "undefined") {
@@ -118,19 +119,29 @@ async function muatRingkasan() {
   } catch (err) { box.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
 }
 
+function tampilKode(daftar, box) {
+  const list = Array.isArray(daftar) ? daftar : [daftar], multi = list.length > 1;
+  box.innerHTML = `<div class="result${multi ? " multi" : ""}"><small>${multi ? list.length + " kode voucher" : "Kode voucher"}</small>` +
+    (multi ? "<ul>" + list.map(k => `<li><code>${esc(k)}</code></li>`).join("") + "</ul>" : `<code>${esc(list[0])}</code>`) +
+    `<button type="button" class="ghost">${multi ? "Salin semua" : "Salin kode"}</button></div>`;
+  const btn = box.querySelector("button");
+  btn.onclick = async () => {
+    try { await navigator.clipboard.writeText(list.join("\n")); btn.textContent = "Tersalin"; } catch (_) { btn.textContent = "Salin manual"; }
+  };
+}
+
 $("formAmbilAdmin").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = $("btnAmbilAdmin"); btn.disabled = true; btn.textContent = "Mengambil...";
   $("hasilAmbil").innerHTML = "";
   try {
+    const jumlah = $("ajumlah").value.trim() === "" ? 1 : Number($("ajumlah").value);
+    if (!Number.isInteger(jumlah) || jumlah < 1 || jumlah > 50) throw new Error("Jumlah voucher harus 1 sampai 50.");
     const kode = await rpc("claim_voucher_admin", {
-      p_pin: pinAdmin, p_nama: $("anama").value, p_tujuan: $("atujuan").value, p_keperluan: $("akeperluan").value
+      p_pin: pinAdmin, p_nama: $("anama").value, p_tujuan: $("atujuan").value, p_keperluan: $("akeperluan").value, p_jumlah: jumlah
     });
-    $("hasilAmbil").innerHTML = `<div class="result"><small>Kode voucher</small><code>${esc(kode)}</code><button type="button" class="ghost" id="btnSalinAdmin">Salin kode</button></div>`;
-    $("btnSalinAdmin").onclick = async () => {
-      try { await navigator.clipboard.writeText(kode); $("btnSalinAdmin").textContent = "Tersalin"; } catch (_) { $("btnSalinAdmin").textContent = "Salin manual"; }
-    };
-    $("atujuan").value = ""; $("akeperluan").value = "";
+    tampilKode(kode, $("hasilAmbil"));
+    $("atujuan").value = ""; $("akeperluan").value = ""; $("ajumlah").value = "";
     muatRingkasan(); muatSisa();
   } catch (err) {
     $("hasilAmbil").innerHTML = `<p class="err">${esc(err.message)}</p>`;
