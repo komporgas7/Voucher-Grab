@@ -80,3 +80,8 @@ table.sum th{font-size:13px;color:var(--mute);font-weight:600}
 table.sum .num{text-align:right;font-variant-numeric:tabular-nums}
 table.sum td{word-break:break-word}
 table.sum tfoot td{font-weight:700;border-bottom:0}
+
+/* ===== Beberapa kode sekaligus ===== */
+.result.multi ul{margin:8px 0 12px}
+.result.multi li{border-top:0;padding:4px 0}
+.result.multi code{font-size:clamp(16px,5vw,20px);margin:0}
