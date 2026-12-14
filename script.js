@@ -39,6 +39,17 @@ async function loadStats() {
   }
 }
 
+function tampilKode(daftar, box) {
+  const list = Array.isArray(daftar) ? daftar : [daftar], multi = list.length > 1;
+  box.innerHTML = `<div class="result${multi ? " multi" : ""}"><small>${multi ? list.length + " kode voucher kamu" : "Kode voucher kamu"}</small>` +
+    (multi ? "<ul>" + list.map(k => `<li><code>${esc(k)}</code></li>`).join("") + "</ul>" : `<code>${esc(list[0])}</code>`) +
+    `<button type="button" class="ghost">${multi ? "Salin semua" : "Salin kode"}</button></div>`;
+  const btn = box.querySelector("button");
+  btn.onclick = async () => {
+    try { await navigator.clipboard.writeText(list.join("\n")); btn.textContent = "Tersalin"; } catch (_) { btn.textContent = "Salin manual"; }
+  };
+}
+
 $("formAmbil").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = $("btnAmbil"); btn.disabled = true; btn.textContent = "Mengambil...";
@@ -47,10 +58,7 @@ $("formAmbil").addEventListener("submit", async e => {
     const kode = await rpc("claim_voucher", {
       p_nama: $("nama").value, p_tujuan: $("tujuan").value, p_keperluan: $("keperluan").value
     });
-    $("hasil").innerHTML = `<div class="result"><small>Kode voucher kamu</small><code id="kode">${esc(kode)}</code><button type="button" class="ghost" id="btnSalin">Salin kode</button></div>`;
-    $("btnSalin").onclick = async () => {
-      try { await navigator.clipboard.writeText(kode); $("btnSalin").textContent = "Tersalin"; } catch (_) { $("btnSalin").textContent = "Salin manual"; }
-    };
+    tampilKode(kode, $("hasil"));
     $("tujuan").value = ""; $("keperluan").value = "";
   } catch (err) {
     $("hasil").innerHTML = `<p class="err">${esc(err.message)}</p>`;
