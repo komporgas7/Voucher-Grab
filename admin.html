@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Admin Voucher</title>
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 <div class="wrap">
@@ -33,6 +33,17 @@
       <div id="stopErr"></div>
     </section>
 
+    <section class="panel">
+      <div class="sum-head">
+        <h2>Ringkasan pengambilan</h2>
+        <div class="sum-tools">
+          <input id="periodeRingkas" type="month" aria-label="Bulan ringkasan">
+          <button type="button" class="ghost" id="btnRingkas">Segarkan</button>
+        </div>
+      </div>
+      <div id="ringkasan"></div>
+    </section>
+
     <form class="panel" id="formUpload">
       <label for="periode">Berlaku untuk bulan</label>
       <input id="periode" type="month" required>
@@ -49,7 +60,7 @@
     <button type="button" class="ghost" id="btnKeluar">Keluar</button>
   </div>
 </div>
-<p class="hint" style="text-align:center;margin-top:24px">Halaman admin versi 5</p>
+<p class="hint" style="text-align:center;margin-top:24px">Halaman admin versi 6</p>
 <script src="config.js?v=5"></script>
 <script>
 if (typeof rpc === "undefined") {
@@ -60,6 +71,22 @@ let daftarKode = [];
 
 const periodeDefault = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7);
 $("periode").value = periodeDefault();
+$("periodeRingkas").value = periodeDefault();
+
+async function muatRingkasan() {
+  const box = $("ringkasan");
+  box.innerHTML = '<p class="empty">Memuat...</p>';
+  try {
+    const rows = await rpc("get_ringkasan", { p_pin: pinAdmin, p_periode: $("periodeRingkas").value });
+    if (!rows.length) { box.innerHTML = '<p class="empty">Belum ada kode yang diambil pada bulan ini.</p>'; return; }
+    const total = rows.reduce((a, r) => a + r.jumlah, 0);
+    box.innerHTML = '<div class="tablewrap"><table class="sum"><thead><tr><th>Nama</th><th class="num">Kode diambil</th></tr></thead><tbody>' +
+      rows.map(r => `<tr><td>${esc(r.nama)}</td><td class="num">${r.jumlah}</td></tr>`).join("") +
+      `</tbody><tfoot><tr><td>Total</td><td class="num">${total}</td></tr></tfoot></table></div>`;
+  } catch (err) { box.innerHTML = `<p class="err">${esc(err.message)}</p>`; }
+}
+$("periodeRingkas").addEventListener("change", muatRingkasan);
+$("btnRingkas").addEventListener("click", muatRingkasan);
 
 function teksStop(on) {
   $("stopInfo").textContent = on
@@ -82,6 +109,7 @@ $("formLogin").addEventListener("submit", async e => {
     teksStop(s.stop === true);
     $("formLogin").hidden = true;
     $("adminArea").hidden = false;
+    muatRingkasan();
   } catch (err) {
     $("loginErr").innerHTML = `<p class="err">${esc(err.message)}</p>`;
   }
@@ -105,6 +133,8 @@ $("btnKeluar").addEventListener("click", () => {
   pinAdmin = ""; daftarKode = [];
   $("formUpload").reset(); $("preview").textContent = ""; $("hasil").innerHTML = ""; $("stopErr").innerHTML = "";
   $("periode").value = periodeDefault();
+  $("periodeRingkas").value = periodeDefault();
+  $("ringkasan").innerHTML = "";
   $("btnUpload").disabled = true;
   $("adminArea").hidden = true;
   $("formLogin").hidden = false;
