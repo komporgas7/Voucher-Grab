@@ -22,6 +22,14 @@
   </form>
 
   <div id="adminArea" hidden>
+    <div class="status" id="sisaCard" role="status">
+      <div>
+        <div class="lbl">Sisa voucher</div>
+        <div class="sub" id="sisaSub"></div>
+      </div>
+      <div class="num" id="sisaNum">-</div>
+    </div>
+
     <section class="panel">
       <div class="toggle">
         <div>
@@ -70,7 +78,7 @@
     <button type="button" class="ghost" id="btnKeluar">Keluar</button>
   </div>
 </div>
-<p class="hint" style="text-align:center;margin-top:24px">Halaman admin versi 7</p>
+<p class="hint" style="text-align:center;margin-top:24px">Halaman admin versi 8</p>
 <script src="config.js?v=5"></script>
 <script>
 if (typeof rpc === "undefined") {
@@ -82,6 +90,20 @@ let daftarKode = [];
 const periodeDefault = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Asia/Jakarta" }).slice(0, 7);
 $("periode").value = periodeDefault();
 $("periodeRingkas").value = periodeDefault();
+
+const bulanLabel = new Date().toLocaleDateString("id-ID", { month: "long", year: "numeric", timeZone: "Asia/Jakarta" });
+
+async function muatSisa() {
+  try {
+    const [s] = await rpc("get_stats_admin", { p_pin: pinAdmin });
+    const hue = s.sisa <= 10 ? 0 : s.sisa <= 20 ? 40 : 130, solid = `hsl(${hue} 75% 40%)`;
+    $("sisaNum").textContent = s.sisa;
+    $("sisaNum").style.color = solid;
+    $("sisaSub").textContent = `dari ${s.total} voucher ${bulanLabel}`;
+    $("sisaCard").style.borderLeftColor = solid;
+    $("sisaCard").style.background = `hsl(${hue} 80% 45% / .1)`;
+  } catch (err) { $("sisaSub").textContent = err.message; }
+}
 
 async function muatRingkasan() {
   const box = $("ringkasan");
@@ -109,7 +131,7 @@ $("formAmbilAdmin").addEventListener("submit", async e => {
       try { await navigator.clipboard.writeText(kode); $("btnSalinAdmin").textContent = "Tersalin"; } catch (_) { $("btnSalinAdmin").textContent = "Salin manual"; }
     };
     $("atujuan").value = ""; $("akeperluan").value = "";
-    muatRingkasan();
+    muatRingkasan(); muatSisa();
   } catch (err) {
     $("hasilAmbil").innerHTML = `<p class="err">${esc(err.message)}</p>`;
   }
@@ -140,7 +162,7 @@ $("formLogin").addEventListener("submit", async e => {
     teksStop(s.stop === true);
     $("formLogin").hidden = true;
     $("adminArea").hidden = false;
-    muatRingkasan();
+    muatRingkasan(); muatSisa();
   } catch (err) {
     $("loginErr").innerHTML = `<p class="err">${esc(err.message)}</p>`;
   }
@@ -166,6 +188,7 @@ $("btnKeluar").addEventListener("click", () => {
   $("periode").value = periodeDefault();
   $("periodeRingkas").value = periodeDefault();
   $("ringkasan").innerHTML = "";
+  $("sisaNum").textContent = "-"; $("sisaSub").textContent = "";
   $("formAmbilAdmin").reset(); $("hasilAmbil").innerHTML = "";
   $("btnUpload").disabled = true;
   $("adminArea").hidden = true;
@@ -202,6 +225,7 @@ $("formUpload").addEventListener("submit", async e => {
     const [r] = await rpc("import_vouchers", { p_pin: pinAdmin, p_periode: $("periode").value, p_kode: daftarKode });
     $("hasil").innerHTML = `<p class="ok">${r.ditambah} kode ditambahkan untuk ${esc($("periode").value)}.${r.dilewati ? " " + r.dilewati + " dilewati karena sudah ada." : ""}</p>`;
     $("file").value = ""; $("preview").textContent = ""; daftarKode = [];
+    muatSisa();
   } catch (err) {
     $("hasil").innerHTML = `<p class="err">${esc(err.message)}</p>`;
     btn.disabled = !daftarKode.length;
